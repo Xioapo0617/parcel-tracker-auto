@@ -13,6 +13,9 @@
       to { transform: translate(-50%, 0); opacity: 1; }
     }
   </style>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-20">
 
@@ -414,5 +417,33 @@
     checkUrlParams();
     render();
   </script>
+
+<!-- App Version & Force Reload Footer -->
+<footer id="app-version-footer" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:12px 16px;font-size:12px;opacity:0.75;position:relative;z-index:50;">
+  <span>最後更新：2026/12/29 23:38</span>
+  <button type="button" id="app-force-reload-btn" onclick="window.__forceReloadUpdate && window.__forceReloadUpdate()" style="cursor:pointer;padding:3px 10px;border-radius:9999px;border:1px solid rgba(128,128,128,0.35);background:rgba(128,128,128,0.12);color:inherit;font-size:12px;line-height:1.4;">重新載入 / 更新版本</button>
+</footer>
+<script>
+window.__forceReloadUpdate = async function () {
+  var btn = document.getElementById("app-force-reload-btn");
+  if (btn) { btn.disabled = true; btn.textContent = "更新中..."; }
+  try {
+    if ("serviceWorker" in navigator) {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function (r) { return r.unregister(); }));
+    }
+    if ("caches" in window) {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }
+  } catch (e) {
+    console.warn("清除快取失敗:", e);
+  } finally {
+    var url = new URL(window.location.href);
+    url.searchParams.set("_t", String(Date.now()));
+    window.location.replace(url.toString());
+  }
+};
+</script>
 </body>
 </html>
